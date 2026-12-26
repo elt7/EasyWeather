@@ -4,10 +4,12 @@ class ForecastBundle {
   const ForecastBundle({
     required this.todaysHourly,
     required this.daily,
+    required this.week,
   });
 
   final List<Forecast> todaysHourly;
   final List<Forecast> daily;
+  final List<Forecast> week;
 }
 
 /// Groups hourly points by the location's calendar day instead of a hardcoded
@@ -36,9 +38,17 @@ ForecastBundle groupForecasts({
   }).toList()
     ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
 
+  final week = daily.where((item) {
+    final key = item.localDate ??
+        _dateKey(localDateTimeFromEpoch(item.dateTime, utcOffsetSeconds));
+    return key.compareTo(todayKey) >= 0;
+  }).toList()
+    ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
+
   return ForecastBundle(
     todaysHourly: todaysHourly,
     daily: upcomingDaily,
+    week: week.take(7).toList(),
   );
 }
 

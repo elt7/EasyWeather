@@ -1,5 +1,9 @@
+import 'package:easyweather_v2/data/cache/favorites_store.dart';
+import 'package:easyweather_v2/data/cache/key_value_store.dart';
+import 'package:easyweather_v2/data/cache/weather_cache.dart';
 import 'package:easyweather_v2/data/weather_repository.dart';
 import 'package:easyweather_v2/logic/current_weather/current_weather_bloc.dart';
+import 'package:easyweather_v2/logic/favorites/favorites_cubit.dart';
 import 'package:easyweather_v2/logic/weather_forecast/weather_forecast_bloc.dart';
 import 'package:easyweather_v2/router.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +14,10 @@ import 'package:intl/date_symbol_data_local.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('pt_BR');
-  final repository = WeatherRepository();
+  final store = await SharedPreferencesStore.create();
+  final repository = WeatherRepository(cache: WeatherCache(store));
+  final favoritesCubit = FavoritesCubit(FavoritesStore(store));
+  await favoritesCubit.load();
   runApp(MultiBlocProvider(
     providers: [
       BlocProvider(
@@ -21,6 +28,7 @@ Future<void> main() async {
       BlocProvider(
         create: (context) => WeatherForecastBloc(repository),
       ),
+      BlocProvider.value(value: favoritesCubit),
     ],
     child: const MyApp(),
   ));

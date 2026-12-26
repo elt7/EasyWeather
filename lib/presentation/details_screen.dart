@@ -1,4 +1,5 @@
 import 'package:easyweather_v2/data/model/forecast_model.dart';
+import 'package:easyweather_v2/data/weather_consistency.dart';
 import 'package:easyweather_v2/logic/weather_forecast/weather_forecast_bloc.dart';
 import 'package:easyweather_v2/presentation/home_screen.dart';
 import 'package:easyweather_v2/presentation/widgets/background_gradient.dart';
@@ -38,6 +39,9 @@ class DetailsScreen extends StatelessWidget {
                       return ForecastWidget(
                         todaysForecastList: state.todaysForecastList,
                         fiveDaysForecastList: state.fiveDaysForecastList,
+                        uvIndex: state.weatherUv,
+                        airQualityIndex: state.airQualityIndex,
+                        airQualityLabel: state.airQualityLabel,
                       );
                     }
 
@@ -81,10 +85,16 @@ class ForecastWidget extends StatelessWidget {
     super.key,
     required this.todaysForecastList,
     required this.fiveDaysForecastList,
+    this.uvIndex,
+    this.airQualityIndex,
+    this.airQualityLabel,
   });
 
   final List<Forecast> todaysForecastList;
   final List<Forecast> fiveDaysForecastList;
+  final double? uvIndex;
+  final int? airQualityIndex;
+  final String? airQualityLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +115,7 @@ class ForecastWidget extends StatelessWidget {
                 kTextStyle.copyWith(fontWeight: FontWeight.w600, fontSize: 22)),
         SizedBox(height: kheight(context) * 0.03),
         SizedBox(
-          height: kheight(context) * 0.2,
+          height: kheight(context) * 0.22,
           child: todaysForecastList.isEmpty
               ? const Center(
                   child: Text(
@@ -122,8 +132,20 @@ class ForecastWidget extends StatelessWidget {
                   },
                 ),
         ),
+        if (uvIndex != null || airQualityIndex != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            [
+              if (uvIndex != null)
+                'Índice UV ${uvIndex!.toStringAsFixed(1)} · ${uvRiskLabel(uvIndex!)}',
+              if (airQualityIndex != null)
+                'Qualidade do ar $airQualityIndex · ${airQualityLabel ?? ''}',
+            ].join('  ·  '),
+            style: const TextStyle(color: Colors.white70, fontSize: 14),
+          ),
+        ],
         SizedBox(height: kheight(context) * 0.035),
-        Text('Próximos dias',
+        Text('Próximos 7 dias',
             style:
                 kTextStyle.copyWith(fontWeight: FontWeight.w600, fontSize: 22)),
         const SizedBox(height: 6),
@@ -154,6 +176,7 @@ class NextDayWeatherWidget extends StatelessWidget {
     final tempLabel = forecast.tempMin != null && forecast.tempMax != null
         ? '${forecast.tempMax!.toStringAsFixed(0)}° / ${forecast.tempMin!.toStringAsFixed(0)}°'
         : '${forecast.temperature.toStringAsFixed(0)}°';
+    final rain = forecast.precipitationProbability;
     return Column(
       children: [
         SizedBox(
@@ -184,7 +207,9 @@ class NextDayWeatherWidget extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        forecast.condition,
+                        rain == null
+                            ? forecast.condition
+                            : '${forecast.condition} · $rain%',
                         overflow: TextOverflow.ellipsis,
                         style: kTextStyle.copyWith(
                             color: Colors.white60,
@@ -225,7 +250,7 @@ class TodayWeatherWidget extends StatelessWidget {
       children: [
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 8),
-          height: kheight(context) * 0.2,
+          height: kheight(context) * 0.22,
           width: kwidth(context) * 0.23,
           decoration: BoxDecoration(
               border: Border.all(color: Colors.white.withOpacity(0.2)),
@@ -253,6 +278,12 @@ class TodayWeatherWidget extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: kTextStyle.copyWith(
                     height: 1.2, fontSize: 18, color: Colors.white),
+              ),
+              Text(
+                forecast.precipitationProbability == null
+                    ? '—%'
+                    : '${forecast.precipitationProbability}%',
+                style: const TextStyle(color: Colors.lightBlueAccent),
               ),
             ],
           ),

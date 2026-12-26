@@ -26,4 +26,18 @@ void main() {
     expect(appearanceForCptec('ci').description, 'Chuvas isoladas');
     expect(appearanceForCptec('t').icon, '11d');
   });
+
+  test('maps official Portuguese summaries to consistent icons', () {
+    expect(
+      appearanceForOfficialText(
+        'Muitas nuvens com pancadas de chuva e trovoadas isoladas',
+        isDay: true,
+      ).icon,
+      '11d',
+    );
+    expect(
+      appearanceForOfficialText('Parcialmente nublado', isDay: false).icon,
+      '03n',
+    );
+  });
 }

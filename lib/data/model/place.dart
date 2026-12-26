@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:easyweather_v2/data/json_numbers.dart';
 import 'package:equatable/equatable.dart';
 
 class Place extends Equatable {
@@ -29,6 +32,11 @@ class Place extends Equatable {
     return name;
   }
 
+  String get cacheKey {
+    final ufPart = (uf ?? '').toUpperCase();
+    return '${name.toLowerCase()}|$ufPart|${latitude.toStringAsFixed(3)}|${longitude.toStringAsFixed(3)}';
+  }
+
   Place copyWith({
     String? name,
     double? latitude,
@@ -52,6 +60,39 @@ class Place extends Equatable {
       population: population ?? this.population,
     );
   }
+
+  Map<String, dynamic> toMap() {
+    return <String, dynamic>{
+      'name': name,
+      'latitude': latitude,
+      'longitude': longitude,
+      'uf': uf,
+      'stateName': stateName,
+      'ibgeCode': ibgeCode,
+      'timezone': timezone,
+      'utcOffsetSeconds': utcOffsetSeconds,
+      'population': population,
+    };
+  }
+
+  factory Place.fromMap(Map<String, dynamic> map) {
+    return Place(
+      name: map['name']?.toString() ?? '',
+      latitude: asDouble(map['latitude']),
+      longitude: asDouble(map['longitude']),
+      uf: map['uf']?.toString(),
+      stateName: map['stateName']?.toString(),
+      ibgeCode: map['ibgeCode']?.toString(),
+      timezone: map['timezone']?.toString(),
+      utcOffsetSeconds: asIntOrNull(map['utcOffsetSeconds']),
+      population: asIntOrNull(map['population']),
+    );
+  }
+
+  String toJson() => json.encode(toMap());
+
+  factory Place.fromJson(String source) =>
+      Place.fromMap(json.decode(source) as Map<String, dynamic>);
 
   static const saoPaulo = Place(
     name: 'São Paulo',

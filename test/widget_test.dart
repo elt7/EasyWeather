@@ -29,7 +29,7 @@ void main() {
       sources: ['Open-Meteo', 'INMET'],
     );
 
-    tester.view.physicalSize = const Size(1080, 2200);
+    tester.view.physicalSize = const Size(1080, 4200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -53,5 +53,8 @@ void main() {
     expect(find.text('Mais'), findsOneWidget);
     expect(find.text('Umidade'), findsOneWidget);
     expect(find.textContaining('Fontes: Open-Meteo'), findsOneWidget);
+    expect(find.text('4 km/h'), findsOneWidget);
+    expect(find.text('Índice UV'), findsOneWidget);
+    expect(find.text('Qualidade do ar'), findsOneWidget);
   });
 }

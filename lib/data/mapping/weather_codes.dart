@@ -197,3 +197,94 @@ int severityRankForWmo(int code) {
   if (code >= 2) return 1;
   return 0;
 }
+
+String _normalizeConditionText(String text) {
+  const from = 'áàâãäéèêëíìîïóòôõöúùûüçñ';
+  const to = 'aaaaaeeeeiiiiooooouuuucn';
+  final lower = text.toLowerCase();
+  final buffer = StringBuffer();
+  for (final rune in lower.runes) {
+    final char = String.fromCharCode(rune);
+    final index = from.indexOf(char);
+    buffer.write(index >= 0 ? to[index] : char);
+  }
+  return buffer.toString();
+}
+
+bool _containsAny(String text, List<String> needles) {
+  return needles.any(text.contains);
+}
+
+/// Maps official INMET/CPTEC Portuguese condition text onto the icon set so
+/// the main illustration stays consistent with the displayed description.
+WeatherAppearance appearanceForOfficialText(
+  String text, {
+  required bool isDay,
+}) {
+  final normalized = _normalizeConditionText(text);
+  late final int code;
+
+  if (_containsAny(normalized, [
+    'trovoada',
+    'trovoadas',
+    'tempestade',
+    'temporal',
+    'raio',
+    'raios',
+  ])) {
+    code = 95;
+  } else if (_containsAny(normalized, ['neve', 'nevando'])) {
+    code = 71;
+  } else if (_containsAny(normalized, [
+    'pancada',
+    'pancadas',
+    'chuva',
+    'chuvas',
+    'chuvisco',
+    'chuviscos',
+    'garoa',
+    'chuvoso',
+  ])) {
+    code = normalized.contains('pancada') ? 80 : 63;
+  } else if (_containsAny(normalized, [
+    'nevoa',
+    'nevoeiro',
+    'neblina',
+    'nevoa seca',
+  ])) {
+    code = 45;
+  } else if (_containsAny(normalized, [
+    'parcialmente nublado',
+    'poucas nuvens',
+    'nuvens dispersas',
+    'variacao de nebulosidade',
+  ])) {
+    code = 2;
+  } else if (_containsAny(normalized, [
+    'muitas nuvens',
+    'encoberto',
+    'nublado',
+    'ceu nublado',
+  ])) {
+    code = 3;
+  } else if (_containsAny(normalized, [
+    'ceu limpo',
+    'ceu claro',
+    'predominio de sol',
+    'ensolarado',
+    'claro',
+    'limpo',
+  ])) {
+    code = 0;
+  } else {
+    code = 3;
+  }
+
+  final appearance = appearanceForWmo(code, isDay: isDay);
+  return WeatherAppearance(
+    icon: appearance.icon,
+    condition: appearance.condition,
+    description: text,
+    code: code,
+  );
+}

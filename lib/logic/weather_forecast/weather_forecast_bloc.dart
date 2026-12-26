@@ -19,7 +19,19 @@ class WeatherForecastBloc
     GetWeatherForecastE event,
     Emitter<WeatherForecastState> emit,
   ) async {
-    emit(WeatherForecastLoadingS());
+    final cached = weatherRepository.lastSnapshot;
+    if (cached != null) {
+      final grouped = weatherRepository.groupedForecast(cached);
+      emit(WeatherForecastSuccessS(
+        todaysForecastList: grouped.todaysHourly,
+        fiveDaysForecastList: grouped.week,
+        weatherUv: cached.weather.uvIndex,
+        airQualityLabel: cached.weather.airQualityLabel,
+        airQualityIndex: cached.weather.airQualityIndex,
+      ));
+    } else {
+      emit(WeatherForecastLoadingS());
+    }
 
     try {
       Place? place;
@@ -37,10 +49,17 @@ class WeatherForecastBloc
         cityName: event.cityName,
         place: place,
       );
+      final snapshot = weatherRepository.lastSnapshot;
 
       emit(WeatherForecastSuccessS(
-          todaysForecastList: items[0], fiveDaysForecastList: items[1]));
+        todaysForecastList: items[0],
+        fiveDaysForecastList: items[1],
+        weatherUv: snapshot?.weather.uvIndex,
+        airQualityLabel: snapshot?.weather.airQualityLabel,
+        airQualityIndex: snapshot?.weather.airQualityIndex,
+      ));
     } catch (e) {
+      if (state is WeatherForecastSuccessS) return;
       emit(const WeatherForecastErrorS(
         errorString:
             'Não foi possível carregar a previsão. Tente novamente em instantes.',
