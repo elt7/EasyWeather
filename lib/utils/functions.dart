@@ -1,64 +1,46 @@
 import 'package:intl/intl.dart';
 
-String formatTime(int timeStamp) {
-  final timeInMiliS = timeStamp * 1000;
-
-  final dateTime =
-      DateTime.fromMillisecondsSinceEpoch(timeInMiliS, isUtc: true);
-  final formattedTime =
-      DateFormat('hh:mm \na').format(dateTime.toLocal()).toString();
-
-  return formattedTime;
+DateTime locationDateTime(int timeStamp, {int utcOffsetSeconds = -3 * 3600}) {
+  return DateTime.fromMillisecondsSinceEpoch(timeStamp * 1000, isUtc: true)
+      .add(Duration(seconds: utcOffsetSeconds));
 }
 
-String formatDate(int timeStamp) {
-  final timeInMillis = timeStamp * 1000;
-
-  final dateTime =
-      DateTime.fromMillisecondsSinceEpoch(timeInMillis, isUtc: true);
-  final formattedDate =
-      DateFormat('MM-dd-yyyy').format(dateTime.toLocal()).toString();
-
-  return formattedDate;
+String formatTime(int timeStamp, {int utcOffsetSeconds = -3 * 3600}) {
+  final dateTime = locationDateTime(timeStamp, utcOffsetSeconds: utcOffsetSeconds);
+  return DateFormat('HH:mm', 'pt_BR').format(dateTime);
 }
 
-String formatDay(int timeStamp) {
-  final timeInMillis = timeStamp * 1000;
-
-  final dateTime =
-      DateTime.fromMillisecondsSinceEpoch(timeInMillis, isUtc: true);
-  final formattedDate = DateFormat('E').format(dateTime.toLocal()).toString();
-
-  return formattedDate;
+String formatDate(int timeStamp, {int utcOffsetSeconds = -3 * 3600}) {
+  final dateTime = locationDateTime(timeStamp, utcOffsetSeconds: utcOffsetSeconds);
+  return DateFormat('dd/MM/yyyy', 'pt_BR').format(dateTime);
 }
 
-String formatTimeHr(int timeStamp) {
-  final timeInMillis = timeStamp * 1000;
-
-  final dateTime =
-      DateTime.fromMillisecondsSinceEpoch(timeInMillis, isUtc: true);
-  final formattedDate = DateFormat('HH').format(dateTime.toLocal()).toString();
-  return formattedDate;
+String formatDay(int timeStamp, {int utcOffsetSeconds = -3 * 3600}) {
+  final dateTime = locationDateTime(timeStamp, utcOffsetSeconds: utcOffsetSeconds);
+  return DateFormat('EEE', 'pt_BR').format(dateTime);
 }
 
-String getGreetings() {
-  final dateTime = DateTime.now();
+String formatTimeHr(int timeStamp, {int utcOffsetSeconds = -3 * 3600}) {
+  final dateTime = locationDateTime(timeStamp, utcOffsetSeconds: utcOffsetSeconds);
+  return DateFormat('HH', 'pt_BR').format(dateTime);
+}
 
-  if (dateTime.hour > 4 && dateTime.hour < 12) {
-    return 'Good Morning!';
+String getGreetings({DateTime? now}) {
+  final dateTime = now ?? DateTime.now();
+
+  if (dateTime.hour >= 5 && dateTime.hour < 12) {
+    return 'Bom dia!';
   }
 
-  if (dateTime.hour >= 12 && dateTime.hour <= 17) {
-    return 'Good Afternoon!';
-  } else {
-    return 'Good Evening!';
+  if (dateTime.hour >= 12 && dateTime.hour < 18) {
+    return 'Boa tarde!';
   }
+  return 'Boa noite!';
 }
 
 List<int> todayMiliSecEpoch() {
   final today = DateTime.now();
-  final todayMidnight =
-      DateTime(today.year, today.month, today.day); // Midnight of today
+  final todayMidnight = DateTime(today.year, today.month, today.day);
   final tomorrowMidnight = todayMidnight.add(const Duration(days: 1));
 
   return [
@@ -66,3 +48,5 @@ List<int> todayMiliSecEpoch() {
     tomorrowMidnight.millisecondsSinceEpoch
   ];
 }
+
+String formatTemperature(num value) => '${value.toStringAsFixed(1)}°C';

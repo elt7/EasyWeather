@@ -1,6 +1,9 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'dart:convert';
 
+import 'package:easyweather_v2/data/json_numbers.dart';
+import 'package:easyweather_v2/data/model/place.dart';
+import 'package:easyweather_v2/data/model/weather_alert.dart';
 import 'package:equatable/equatable.dart';
 
 class Weather extends Equatable {
@@ -17,21 +20,100 @@ class Weather extends Equatable {
   final int humidity;
   final int sunrise;
   final int sunset;
+  final double latitude;
+  final double longitude;
+  final String? uf;
+  final String? ibgeCode;
+  final String timezone;
+  final int utcOffsetSeconds;
+  final List<String> sources;
+  final List<WeatherAlert> alerts;
+  final String? stationLabel;
 
-  const Weather(
-      {required this.id,
-      required this.condition,
-      required this.cityName,
-      required this.description,
-      required this.icon,
-      required this.temperature,
-      required this.feelsLike,
-      required this.wind,
-      required this.tempMin,
-      required this.tempMax,
-      required this.humidity,
-      required this.sunrise,
-      required this.sunset});
+  const Weather({
+    required this.id,
+    required this.condition,
+    required this.cityName,
+    required this.description,
+    required this.icon,
+    required this.temperature,
+    required this.feelsLike,
+    required this.wind,
+    required this.tempMin,
+    required this.tempMax,
+    required this.humidity,
+    required this.sunrise,
+    required this.sunset,
+    this.latitude = 0,
+    this.longitude = 0,
+    this.uf,
+    this.ibgeCode,
+    this.timezone = 'America/Sao_Paulo',
+    this.utcOffsetSeconds = -3 * 3600,
+    this.sources = const [],
+    this.alerts = const [],
+    this.stationLabel,
+  });
+
+  Place get place => Place(
+        name: cityName.contains(',') ? cityName.split(',').first.trim() : cityName,
+        latitude: latitude,
+        longitude: longitude,
+        uf: uf,
+        ibgeCode: ibgeCode,
+        timezone: timezone,
+        utcOffsetSeconds: utcOffsetSeconds,
+      );
+
+  Weather copyWith({
+    int? id,
+    String? condition,
+    String? cityName,
+    String? description,
+    String? icon,
+    double? temperature,
+    double? feelsLike,
+    double? wind,
+    double? tempMin,
+    double? tempMax,
+    int? humidity,
+    int? sunrise,
+    int? sunset,
+    double? latitude,
+    double? longitude,
+    String? uf,
+    String? ibgeCode,
+    String? timezone,
+    int? utcOffsetSeconds,
+    List<String>? sources,
+    List<WeatherAlert>? alerts,
+    String? stationLabel,
+  }) {
+    return Weather(
+      id: id ?? this.id,
+      condition: condition ?? this.condition,
+      cityName: cityName ?? this.cityName,
+      description: description ?? this.description,
+      icon: icon ?? this.icon,
+      temperature: temperature ?? this.temperature,
+      feelsLike: feelsLike ?? this.feelsLike,
+      wind: wind ?? this.wind,
+      tempMin: tempMin ?? this.tempMin,
+      tempMax: tempMax ?? this.tempMax,
+      humidity: humidity ?? this.humidity,
+      sunrise: sunrise ?? this.sunrise,
+      sunset: sunset ?? this.sunset,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      uf: uf ?? this.uf,
+      ibgeCode: ibgeCode ?? this.ibgeCode,
+      timezone: timezone ?? this.timezone,
+      utcOffsetSeconds: utcOffsetSeconds ?? this.utcOffsetSeconds,
+      sources: sources ?? this.sources,
+      alerts: alerts ?? this.alerts,
+      stationLabel: stationLabel ?? this.stationLabel,
+    );
+  }
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
@@ -48,24 +130,67 @@ class Weather extends Equatable {
       'humidity': humidity,
       'sunrise': sunrise,
       'sunset': sunset,
+      'latitude': latitude,
+      'longitude': longitude,
+      'uf': uf,
+      'ibgeCode': ibgeCode,
+      'timezone': timezone,
+      'utcOffsetSeconds': utcOffsetSeconds,
+      'sources': sources,
+      'stationLabel': stationLabel,
     };
   }
 
+  /// Parses both the original OpenWeatherMap payload and the internal map.
+  /// Integer JSON values such as `"temp": 28` no longer crash `as double`.
   factory Weather.fromMap(Map<String, dynamic> map) {
+    if (map['weather'] is List && map['main'] is Map) {
+      final weather = (map['weather'] as List).first as Map;
+      final main = map['main'] as Map;
+      final wind = map['wind'] as Map? ?? const {};
+      final sys = map['sys'] as Map? ?? const {};
+      return Weather(
+        id: asInt(weather['id']),
+        condition: weather['main']?.toString() ?? '',
+        description: weather['description']?.toString() ?? '',
+        icon: weather['icon']?.toString() ?? '03d',
+        cityName: map['name']?.toString() ?? '',
+        temperature: asDouble(main['temp']),
+        feelsLike: asDouble(main['feels_like']),
+        wind: asDouble(wind['speed']),
+        tempMin: asDouble(main['temp_min']),
+        tempMax: asDouble(main['temp_max']),
+        humidity: asInt(main['humidity']),
+        sunrise: asInt(sys['sunrise']),
+        sunset: asInt(sys['sunset']),
+        latitude: asDouble((map['coord'] as Map?)?['lat']),
+        longitude: asDouble((map['coord'] as Map?)?['lon']),
+      );
+    }
+
     return Weather(
-      id: map['weather'][0]['id'] as int,
-      condition: map['weather'][0]['main'] as String,
-      description: map['weather'][0]['description'] as String,
-      icon: map['weather'][0]['icon'] as String,
-      cityName: map['name'] as String,
-      temperature: map['main']['temp'] as double,
-      feelsLike: map['main']['feels_like'] as double,
-      wind: map['wind']['speed'] as double,
-      tempMin: map['main']['temp_min'] as double,
-      tempMax: map['main']['temp_max'] as double,
-      humidity: map['main']['humidity'] as int,
-      sunrise: map['sys']['sunrise'] as int,
-      sunset: map['sys']['sunset'] as int,
+      id: asInt(map['id']),
+      condition: map['condition']?.toString() ?? '',
+      cityName: map['cityName']?.toString() ?? '',
+      description: map['description']?.toString() ?? '',
+      icon: map['icon']?.toString() ?? '03d',
+      temperature: asDouble(map['temperature']),
+      feelsLike: asDouble(map['feelsLike']),
+      wind: asDouble(map['wind']),
+      tempMin: asDouble(map['tempMin']),
+      tempMax: asDouble(map['tempMax']),
+      humidity: asInt(map['humidity']),
+      sunrise: asInt(map['sunrise']),
+      sunset: asInt(map['sunset']),
+      latitude: asDouble(map['latitude']),
+      longitude: asDouble(map['longitude']),
+      uf: map['uf']?.toString(),
+      ibgeCode: map['ibgeCode']?.toString(),
+      timezone: map['timezone']?.toString() ?? 'America/Sao_Paulo',
+      utcOffsetSeconds: asInt(map['utcOffsetSeconds'], fallback: -3 * 3600),
+      sources: (map['sources'] as List?)?.map((e) => e.toString()).toList() ??
+          const [],
+      stationLabel: map['stationLabel']?.toString(),
     );
   }
 
@@ -75,7 +200,7 @@ class Weather extends Equatable {
       Weather.fromMap(json.decode(source) as Map<String, dynamic>);
 
   @override
-  List<Object> get props {
+  List<Object?> get props {
     return [
       id,
       condition,
@@ -90,6 +215,15 @@ class Weather extends Equatable {
       humidity,
       sunrise,
       sunset,
+      latitude,
+      longitude,
+      uf,
+      ibgeCode,
+      timezone,
+      utcOffsetSeconds,
+      sources,
+      alerts,
+      stationLabel,
     ];
   }
 }

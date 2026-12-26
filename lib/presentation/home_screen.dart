@@ -1,6 +1,7 @@
 import 'package:easyweather_v2/data/model/weather_model.dart';
 import 'package:easyweather_v2/logic/current_weather/current_weather_bloc.dart';
 import 'package:easyweather_v2/logic/weather_forecast/weather_forecast_bloc.dart';
+import 'package:easyweather_v2/presentation/widgets/alert_banner.dart';
 import 'package:easyweather_v2/presentation/widgets/background_gradient.dart';
 import 'package:easyweather_v2/presentation/widgets/snackbar.dart';
 import 'package:easyweather_v2/utils/constants.dart';
@@ -20,12 +21,6 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black,
       extendBodyBehindAppBar: true,
-      // appBar: AppBar(
-      //   backgroundColor: Colors.transparent,
-      //   elevation: 0,
-      //   systemOverlayStyle:
-      //       const SystemUiOverlayStyle(statusBarBrightness: Brightness.dark),
-      // ),
       body: SafeArea(
         child: Stack(
           children: [
@@ -39,12 +34,15 @@ class HomeScreen extends StatelessWidget {
                     if (state is CurrentWeatherErrorS) {
                       CustomSnackBar().getSnackBar(
                         context: context,
-                        message:
-                            '${state.errorString}\nRedirecting to homepage...',
+                        message: state.errorString,
                       );
-                      context
-                          .read<CurrentWeatherBloc>()
-                          .add(GetCurrentWeatherE());
+                    }
+                    if (state is CurrentWeatherSuccessS &&
+                        state.notice != null) {
+                      CustomSnackBar().getSnackBar(
+                        context: context,
+                        message: state.notice!,
+                      );
                     }
                   },
                   builder: (context, state) {
@@ -63,10 +61,26 @@ class HomeScreen extends StatelessWidget {
                         height: kheight(context) - 100,
                         width: kwidth(context),
                         child: Center(
-                          child: Text(
-                              '${state.errorString}\n Redirecting to homepage...',
-                              textAlign: TextAlign.center,
-                              style: kTextStyle),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(state.errorString,
+                                  textAlign: TextAlign.center,
+                                  style: kTextStyle),
+                              const SizedBox(height: 16),
+                              TextButton(
+                                onPressed: () {
+                                  context
+                                      .read<CurrentWeatherBloc>()
+                                      .add(GetCurrentWeatherE());
+                                },
+                                child: const Text(
+                                  'Tentar novamente',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       );
                     }
@@ -140,7 +154,10 @@ class HomeScreenWidget extends StatelessWidget {
                   fontWeight: FontWeight.bold),
             ),
             Text(
-              weather.condition,
+              weather.description.isNotEmpty
+                  ? weather.description
+                  : weather.condition,
+              textAlign: TextAlign.center,
               style: const TextStyle(
                   fontSize: 25,
                   letterSpacing: 1.5,
@@ -152,24 +169,50 @@ class HomeScreenWidget extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
+                const FaIcon(
                   FontAwesomeIcons.locationDot,
                   color: Colors.white,
                   size: 16,
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  weather.cityName,
-                  style: TextStyle(
-                      fontWeight: FontWeight.w500,
-                      height: 0.95,
-                      color: Colors.white.withOpacity(0.8),
-                      fontSize: 20),
+                Flexible(
+                  child: Text(
+                    weather.cityName,
+                    style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        height: 0.95,
+                        color: Colors.white.withOpacity(0.8),
+                        fontSize: 20),
+                  ),
                 ),
               ],
             ),
+            if (weather.sources.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Fontes: ${weather.sources.join(' · ')}',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.65),
+                  fontSize: 12,
+                ),
+              ),
+            ],
+            if (weather.stationLabel != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                weather.stationLabel!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.6),
+                  fontSize: 12,
+                ),
+              ),
+            ],
           ],
         ),
+        const SizedBox(height: 12),
+        AlertBanner(alerts: weather.alerts),
         SizedBox(
           height: MediaQuery.sizeOf(context).height * 0.4,
           child: Column(
@@ -187,6 +230,7 @@ class HomeScreenWidget extends StatelessWidget {
                           border: Border.all(color: Colors.white30)),
                       child: TextFormField(
                         controller: searchController,
+                        textInputAction: TextInputAction.search,
                         onFieldSubmitted: (value) {
                           BlocProvider.of<CurrentWeatherBloc>(context)
                               .add(GetCurrentWeatherByNameE(cityName: value));
@@ -204,7 +248,7 @@ class HomeScreenWidget extends StatelessWidget {
                                 },
                                 child: const Icon(Icons.search)),
                             suffixIconColor: Colors.white60,
-                            hintText: 'Search',
+                            hintText: 'Cidade, UF',
                             hintStyle: const TextStyle(
                                 fontSize: 16,
                                 color: Colors.white70,
@@ -234,31 +278,43 @@ class HomeScreenWidget extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () {
-                      context
-                          .read<WeatherForecastBloc>()
-                          .add(GetWeatherForecastE(cityName: weather.cityName));
+                      context.read<WeatherForecastBloc>().add(
+                            GetWeatherForecastE(
+                              cityName: weather.cityName,
+                              latitude: weather.latitude,
+                              longitude: weather.longitude,
+                              uf: weather.uf,
+                              ibgeCode: weather.ibgeCode,
+                              utcOffsetSeconds: weather.utcOffsetSeconds,
+                            ),
+                          );
                       context.pushNamed('details-screen');
                     },
                     child: Container(
                       height: 45,
-                      width: 80,
+                      width: 88,
                       decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(25),
                           border: Border.all(color: Colors.white30)),
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(width: 10),
-                          Text('More',
-                              style: TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.white70,
-                                  fontWeight: FontWeight.w400)),
-                          Icon(
-                            Icons.chevron_right_outlined,
-                            color: Colors.white70,
+                      child: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 8),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text('Mais',
+                                  style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white70,
+                                      fontWeight: FontWeight.w400)),
+                              Icon(
+                                Icons.chevron_right_outlined,
+                                color: Colors.white70,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -272,18 +328,24 @@ class HomeScreenWidget extends StatelessWidget {
                   children: [
                     IconWidget(
                         iconName: 'sunrise.png',
-                        value: formatTime(weather.sunrise),
-                        label: 'Sunrise'),
+                        value: formatTime(
+                          weather.sunrise,
+                          utcOffsetSeconds: weather.utcOffsetSeconds,
+                        ),
+                        label: 'Nascer do sol'),
                     IconWidget(
                       iconName: 'feels_like.png',
-                      value: '${weather.feelsLike.toString()}°C',
-                      label: 'Feels like',
+                      value: '${weather.feelsLike.toStringAsFixed(1)}°C',
+                      label: 'Sensação',
                       height: 50,
                     ),
                     IconWidget(
                         iconName: 'sunset.png',
-                        value: formatTime(weather.sunset),
-                        label: 'Sunset'),
+                        value: formatTime(
+                          weather.sunset,
+                          utcOffsetSeconds: weather.utcOffsetSeconds,
+                        ),
+                        label: 'Pôr do sol'),
                   ],
                 ),
               ),
@@ -295,20 +357,19 @@ class HomeScreenWidget extends StatelessWidget {
                   children: [
                     IconWidget(
                         iconName: 'wind.png',
-                        value: '${weather.wind.toString()} m/s',
-                        label: 'Wind'),
+                        value: '${weather.wind.toStringAsFixed(1)} m/s',
+                        label: 'Vento'),
                     IconWidget(
                       iconName: 'min_max.png',
                       value:
-                          '${weather.tempMax.toString()} / ${weather.tempMin.toString()}°C',
-                      label: 'Min / Max',
-                      // height: 62,
+                          '${weather.tempMax.toStringAsFixed(0)} / ${weather.tempMin.toStringAsFixed(0)}°C',
+                      label: 'Máx / Mín',
                       width: 62,
                     ),
                     IconWidget(
                         iconName: 'humidity.png',
                         value: '${weather.humidity.toString()}%',
-                        label: 'Humidity'),
+                        label: 'Umidade'),
                   ],
                 ),
               ),

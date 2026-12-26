@@ -1,6 +1,7 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'dart:convert';
 
+import 'package:easyweather_v2/data/json_numbers.dart';
 import 'package:equatable/equatable.dart';
 
 class Forecast extends Equatable {
@@ -8,12 +9,23 @@ class Forecast extends Equatable {
   final num temperature;
   final String icon;
   final String condition;
+  final String? description;
+  final double? tempMin;
+  final double? tempMax;
+  final String? localDate;
+  final int utcOffsetSeconds;
 
-  const Forecast(
-      {required this.dateTime,
-      required this.temperature,
-      required this.icon,
-      required this.condition});
+  const Forecast({
+    required this.dateTime,
+    required this.temperature,
+    required this.icon,
+    required this.condition,
+    this.description,
+    this.tempMin,
+    this.tempMax,
+    this.localDate,
+    this.utcOffsetSeconds = -3 * 3600,
+  });
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
@@ -21,15 +33,38 @@ class Forecast extends Equatable {
       'temperature': temperature,
       'icon': icon,
       'condition': condition,
+      'description': description,
+      'tempMin': tempMin,
+      'tempMax': tempMax,
+      'localDate': localDate,
+      'utcOffsetSeconds': utcOffsetSeconds,
     };
   }
 
+  /// Parses both the original OpenWeatherMap list item and the internal map.
+  /// Numeric fields accept integers, which previously crashed `as double`.
   factory Forecast.fromMap(Map<String, dynamic> map) {
+    if (map['dt'] != null && map['main'] is Map && map['weather'] is List) {
+      final weather = (map['weather'] as List).first as Map;
+      return Forecast(
+        dateTime: asInt(map['dt']),
+        temperature: asNum(map['main']['temp']),
+        icon: weather['icon']?.toString() ?? '03d',
+        condition: weather['main']?.toString() ?? '',
+        description: weather['description']?.toString(),
+      );
+    }
+
     return Forecast(
-      dateTime: map['dt'] as int,
-      temperature: map['main']['temp'] as num,
-      icon: map['weather'][0]['icon'] as String,
-      condition: map['weather'][0]['main'] as String,
+      dateTime: asInt(map['dateTime']),
+      temperature: asNum(map['temperature']),
+      icon: map['icon']?.toString() ?? '03d',
+      condition: map['condition']?.toString() ?? '',
+      description: map['description']?.toString(),
+      tempMin: map['tempMin'] == null ? null : asDouble(map['tempMin']),
+      tempMax: map['tempMax'] == null ? null : asDouble(map['tempMax']),
+      localDate: map['localDate']?.toString(),
+      utcOffsetSeconds: asInt(map['utcOffsetSeconds'], fallback: -3 * 3600),
     );
   }
 
@@ -39,5 +74,15 @@ class Forecast extends Equatable {
       Forecast.fromMap(json.decode(source) as Map<String, dynamic>);
 
   @override
-  List<Object> get props => [dateTime, temperature, icon, condition];
+  List<Object?> get props => [
+        dateTime,
+        temperature,
+        icon,
+        condition,
+        description,
+        tempMin,
+        tempMax,
+        localDate,
+        utcOffsetSeconds,
+      ];
 }
