@@ -14,6 +14,9 @@ class Forecast extends Equatable {
   final double? tempMax;
   final String? localDate;
   final int utcOffsetSeconds;
+  final int? precipitationProbability;
+  final double? precipitationMm;
+  final double? uvIndex;
 
   const Forecast({
     required this.dateTime,
@@ -25,7 +28,41 @@ class Forecast extends Equatable {
     this.tempMax,
     this.localDate,
     this.utcOffsetSeconds = -3 * 3600,
+    this.precipitationProbability,
+    this.precipitationMm,
+    this.uvIndex,
   });
+
+  Forecast copyWith({
+    int? dateTime,
+    num? temperature,
+    String? icon,
+    String? condition,
+    String? description,
+    double? tempMin,
+    double? tempMax,
+    String? localDate,
+    int? utcOffsetSeconds,
+    int? precipitationProbability,
+    double? precipitationMm,
+    double? uvIndex,
+  }) {
+    return Forecast(
+      dateTime: dateTime ?? this.dateTime,
+      temperature: temperature ?? this.temperature,
+      icon: icon ?? this.icon,
+      condition: condition ?? this.condition,
+      description: description ?? this.description,
+      tempMin: tempMin ?? this.tempMin,
+      tempMax: tempMax ?? this.tempMax,
+      localDate: localDate ?? this.localDate,
+      utcOffsetSeconds: utcOffsetSeconds ?? this.utcOffsetSeconds,
+      precipitationProbability:
+          precipitationProbability ?? this.precipitationProbability,
+      precipitationMm: precipitationMm ?? this.precipitationMm,
+      uvIndex: uvIndex ?? this.uvIndex,
+    );
+  }
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
@@ -38,6 +75,9 @@ class Forecast extends Equatable {
       'tempMax': tempMax,
       'localDate': localDate,
       'utcOffsetSeconds': utcOffsetSeconds,
+      'precipitationProbability': precipitationProbability,
+      'precipitationMm': precipitationMm,
+      'uvIndex': uvIndex,
     };
   }
 
@@ -65,6 +105,9 @@ class Forecast extends Equatable {
       tempMax: map['tempMax'] == null ? null : asDouble(map['tempMax']),
       localDate: map['localDate']?.toString(),
       utcOffsetSeconds: asInt(map['utcOffsetSeconds'], fallback: -3 * 3600),
+      precipitationProbability: asIntOrNull(map['precipitationProbability']),
+      precipitationMm: asDoubleOrNull(map['precipitationMm']),
+      uvIndex: asDoubleOrNull(map['uvIndex']),
     );
   }
 
@@ -84,5 +127,8 @@ class Forecast extends Equatable {
         tempMax,
         localDate,
         utcOffsetSeconds,
+        precipitationProbability,
+        precipitationMm,
+        uvIndex,
       ];
 }

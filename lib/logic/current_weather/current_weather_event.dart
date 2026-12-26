@@ -9,6 +9,8 @@ sealed class CurrentWeatherEvent extends Equatable {
 
 class GetCurrentWeatherE extends CurrentWeatherEvent {}
 
+class RefreshWeatherE extends CurrentWeatherEvent {}
+
 class GetCurrentWeatherByNameE extends CurrentWeatherEvent {
   final String cityName;
 
@@ -16,4 +18,13 @@ class GetCurrentWeatherByNameE extends CurrentWeatherEvent {
 
   @override
   List<Object> get props => [cityName];
+}
+
+class GetWeatherForPlaceE extends CurrentWeatherEvent {
+  final Place place;
+
+  const GetWeatherForPlaceE({required this.place});
+
+  @override
+  List<Object> get props => [place];
 }

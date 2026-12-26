@@ -4,26 +4,31 @@
 
 EasyWeather é um aplicativo Flutter de clima, originalmente criado por [Tejas Badone](https://github.com/tejasbadone/EasyWeather). Esta adaptação transforma o app em um serviço de previsão para o Brasil, em português (`pt-BR`), que funciona sem chave de API e sem arquivo `.env`.
 
-O visual e as animações originais foram preservados. A camada de dados agora combina fontes públicas: Open-Meteo, MET Norway, IBGE, Nominatim, CPTEC/INPE e avisos oficiais do INMET.
+O visual original foi preservado. A camada de dados combina fontes públicas: Open-Meteo, MET Norway, IBGE, Nominatim, CPTEC/INPE, INMET e a API de qualidade do ar do Open-Meteo.
 
 ## Funcionalidades
 
+- Inicialização imediata com o último clima salvo no aparelho, enquanto a atualização segue em segundo plano.
+- GPS com `última posição conhecida` e tempo limite para a posição nova.
+- Cidades favoritas, persistidas localmente, com troca rápida na tela inicial.
+- Previsão hora a hora e dos próximos 7 dias na própria tela inicial, com puxar para atualizar.
+- Chance e volume de chuva, índice UV com faixa em português e qualidade do ar.
 - Clima atual por GPS ou busca de município brasileiro, com acentos e UF (`Manaus, AM`, `Belém, PA`).
-- Previsão horária de hoje e próximos dias no fuso da localidade, inclusive UTC-3 e UTC-4.
-- Sensação térmica, umidade, vento, mínima/máxima, nascer e pôr do sol.
+- Sensação térmica, umidade, vento em km/h, mínima/máxima, nascer e pôr do sol.
 - Avisos meteorológicos ativos do INMET quando existirem para o município.
-- Indicação das fontes usadas em cada consulta.
+- Ícone alinhado ao texto oficial da condição e faixa Máx/Mín coerente com a temperatura atual.
 - Fallback automático: se o Open-Meteo falhar, o app consulta o MET Norway.
 
 ## Fontes
 
 - [Open-Meteo](https://open-meteo.com/) — previsão principal, sem chave.
+- [Open-Meteo Air Quality](https://open-meteo.com/en/docs/air-quality-api) — qualidade do ar, sem chave.
 - [MET Norway](https://api.met.no/) — fallback de previsão.
 - [IBGE Localidades](https://servicodados.ibge.gov.br/api/docs/localidades) e [Nominatim](https://nominatim.org/) — municípios e geocodificação reversa.
 - [INMET](https://portal.inmet.gov.br/) — avisos oficiais e enriquecimento da previsão municipal.
 - [CPTEC/INPE](https://servicos.cptec.inpe.br/XML/) — previsão oficial complementar.
 
-Os serviços governamentais usam tempo limite curto. Se estiverem lentos ou fora do ar, o aplicativo continua com a previsão principal.
+Os serviços oficiais e a qualidade do ar entram depois da previsão principal. Se estiverem lentos ou fora do ar, o aplicativo continua com os dados já exibidos.
 
 ## Como executar
 

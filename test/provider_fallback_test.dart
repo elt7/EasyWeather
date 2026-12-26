@@ -114,7 +114,7 @@ void main() {
   test('uses Open-Meteo when it succeeds and ignores slow official extras',
       () async {
     final client = MockClient((request) async {
-      if (request.url.host.contains('open-meteo.com')) {
+      if (request.url.host == 'api.open-meteo.com') {
         return http.Response(jsonEncode(_openMeteoBody()), 200);
       }
       return http.Response('timeout', 504);
@@ -136,7 +136,7 @@ void main() {
 
   test('does not replace local weather with a distant INMET station', () async {
     final client = MockClient((request) async {
-      if (request.url.host.contains('open-meteo.com')) {
+      if (request.url.host == 'api.open-meteo.com') {
         return http.Response(jsonEncode(_openMeteoBody()), 200);
       }
       if (request.url.path.contains('/estacoes/T')) {

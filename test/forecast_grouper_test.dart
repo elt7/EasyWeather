@@ -98,5 +98,7 @@ void main() {
     expect(grouped.todaysHourly.map((e) => e.localDate).toSet(), {'2026-12-26'});
     expect(grouped.daily.length, 5);
     expect(grouped.daily.first.localDate, '2026-12-27');
+    expect(grouped.week.first.localDate, '2026-12-26');
+    expect(grouped.week.length, 6);
   });
 }

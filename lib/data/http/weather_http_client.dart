@@ -8,7 +8,7 @@ class WeatherHttpClient {
   WeatherHttpClient({http.Client? client}) : _client = client ?? http.Client();
 
   static const userAgent =
-      'EasyWeather-BR/1.0 (https://github.com/elt7/EasyWeather; contato via GitHub)';
+      'EasyWeather-BR/2.0 (https://github.com/elt7/EasyWeather; contato via GitHub)';
 
   final http.Client _client;
 

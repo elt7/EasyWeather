@@ -29,6 +29,12 @@ class Weather extends Equatable {
   final List<String> sources;
   final List<WeatherAlert> alerts;
   final String? stationLabel;
+  final bool isDay;
+  final double? uvIndex;
+  final int? precipitationProbability;
+  final double? precipitationMm;
+  final int? airQualityIndex;
+  final String? airQualityLabel;
 
   const Weather({
     required this.id,
@@ -53,6 +59,12 @@ class Weather extends Equatable {
     this.sources = const [],
     this.alerts = const [],
     this.stationLabel,
+    this.isDay = true,
+    this.uvIndex,
+    this.precipitationProbability,
+    this.precipitationMm,
+    this.airQualityIndex,
+    this.airQualityLabel,
   });
 
   Place get place => Place(
@@ -88,6 +100,12 @@ class Weather extends Equatable {
     List<String>? sources,
     List<WeatherAlert>? alerts,
     String? stationLabel,
+    bool? isDay,
+    double? uvIndex,
+    int? precipitationProbability,
+    double? precipitationMm,
+    int? airQualityIndex,
+    String? airQualityLabel,
   }) {
     return Weather(
       id: id ?? this.id,
@@ -112,6 +130,13 @@ class Weather extends Equatable {
       sources: sources ?? this.sources,
       alerts: alerts ?? this.alerts,
       stationLabel: stationLabel ?? this.stationLabel,
+      isDay: isDay ?? this.isDay,
+      uvIndex: uvIndex ?? this.uvIndex,
+      precipitationProbability:
+          precipitationProbability ?? this.precipitationProbability,
+      precipitationMm: precipitationMm ?? this.precipitationMm,
+      airQualityIndex: airQualityIndex ?? this.airQualityIndex,
+      airQualityLabel: airQualityLabel ?? this.airQualityLabel,
     );
   }
 
@@ -137,7 +162,14 @@ class Weather extends Equatable {
       'timezone': timezone,
       'utcOffsetSeconds': utcOffsetSeconds,
       'sources': sources,
+      'alerts': alerts.map((alert) => alert.toMap()).toList(),
       'stationLabel': stationLabel,
+      'isDay': isDay,
+      'uvIndex': uvIndex,
+      'precipitationProbability': precipitationProbability,
+      'precipitationMm': precipitationMm,
+      'airQualityIndex': airQualityIndex,
+      'airQualityLabel': airQualityLabel,
     };
   }
 
@@ -190,7 +222,18 @@ class Weather extends Equatable {
       utcOffsetSeconds: asInt(map['utcOffsetSeconds'], fallback: -3 * 3600),
       sources: (map['sources'] as List?)?.map((e) => e.toString()).toList() ??
           const [],
+      alerts: (map['alerts'] as List?)
+              ?.whereType<Map>()
+              .map((e) => WeatherAlert.fromMap(Map<String, dynamic>.from(e)))
+              .toList() ??
+          const [],
       stationLabel: map['stationLabel']?.toString(),
+      isDay: map['isDay'] != false,
+      uvIndex: asDoubleOrNull(map['uvIndex']),
+      precipitationProbability: asIntOrNull(map['precipitationProbability']),
+      precipitationMm: asDoubleOrNull(map['precipitationMm']),
+      airQualityIndex: asIntOrNull(map['airQualityIndex']),
+      airQualityLabel: map['airQualityLabel']?.toString(),
     );
   }
 
@@ -224,6 +267,12 @@ class Weather extends Equatable {
       sources,
       alerts,
       stationLabel,
+      isDay,
+      uvIndex,
+      precipitationProbability,
+      precipitationMm,
+      airQualityIndex,
+      airQualityLabel,
     ];
   }
 }
