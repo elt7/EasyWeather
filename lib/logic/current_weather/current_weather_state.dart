@@ -13,11 +13,12 @@ final class CurrentWeatherLoadingS extends CurrentWeatherState {}
 
 final class CurrentWeatherSuccessS extends CurrentWeatherState {
   final Weather weather;
+  final String? notice;
 
-  const CurrentWeatherSuccessS({required this.weather});
+  const CurrentWeatherSuccessS({required this.weather, this.notice});
 
   @override
-  List<Object> get props => [weather];
+  List<Object> get props => [weather, notice ?? ''];
 }
 
 final class CurrentWeatherByNameSuccessS extends CurrentWeatherState {

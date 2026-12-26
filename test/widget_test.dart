@@ -1,30 +1,57 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:easyweather_v2/data/model/weather_model.dart';
+import 'package:easyweather_v2/presentation/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:easyweather_v2/main.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  setUpAll(() async {
+    await initializeDateFormatting('pt_BR');
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('home weather card shows pt-BR labels', (tester) async {
+    const weather = Weather(
+      id: 80,
+      condition: 'Chuva',
+      cityName: 'Manaus, AM',
+      description: 'Pancadas de chuva',
+      icon: '09d',
+      temperature: 26.4,
+      feelsLike: 31.2,
+      wind: 1.1,
+      tempMin: 24,
+      tempMax: 32,
+      humidity: 90,
+      sunrise: 1798271460,
+      sunset: 1798315740,
+      sources: ['Open-Meteo', 'INMET'],
+    );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    tester.view.physicalSize = const Size(1080, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: HomeScreenWidget(
+              searchController: TextEditingController(),
+              weather: weather,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Manaus, AM'), findsOneWidget);
+    expect(find.text('Pancadas de chuva'), findsOneWidget);
+    expect(find.text('Cidade, UF'), findsOneWidget);
+    expect(find.text('Mais'), findsOneWidget);
+    expect(find.text('Umidade'), findsOneWidget);
+    expect(find.textContaining('Fontes: Open-Meteo'), findsOneWidget);
   });
 }

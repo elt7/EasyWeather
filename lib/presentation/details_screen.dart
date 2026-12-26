@@ -1,5 +1,4 @@
 import 'package:easyweather_v2/data/model/forecast_model.dart';
-import 'package:easyweather_v2/logic/current_weather/current_weather_bloc.dart';
 import 'package:easyweather_v2/logic/weather_forecast/weather_forecast_bloc.dart';
 import 'package:easyweather_v2/presentation/home_screen.dart';
 import 'package:easyweather_v2/presentation/widgets/background_gradient.dart';
@@ -17,12 +16,6 @@ class DetailsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black,
       extendBodyBehindAppBar: true,
-      // appBar: AppBar(
-      //   backgroundColor: Colors.transparent,
-      //   elevation: 0,
-      //   systemOverlayStyle:
-      //       const SystemUiOverlayStyle(statusBarBrightness: Brightness.dark),
-      // ),
       body: SafeArea(
         child: Stack(
           children: [
@@ -36,14 +29,8 @@ class DetailsScreen extends StatelessWidget {
                     if (state is WeatherForecastErrorS) {
                       CustomSnackBar().getSnackBar(
                         context: context,
-                        message:
-                            '${state.errorString}\nRedirecting to homepage...',
+                        message: state.errorString,
                       );
-                      context
-                          .read<CurrentWeatherBloc>()
-                          .add(GetCurrentWeatherE());
-
-                      Navigator.pop(context);
                     }
                   },
                   builder: (context, state) {
@@ -59,7 +46,20 @@ class DetailsScreen extends StatelessWidget {
                         height: kheight(context) - 100,
                         width: kwidth(context),
                         child: Center(
-                          child: Text(state.errorString, style: kTextStyle),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(state.errorString, style: kTextStyle),
+                              const SizedBox(height: 12),
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text(
+                                  'Voltar',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       );
                     }
@@ -100,22 +100,30 @@ class ForecastWidget extends StatelessWidget {
           ),
         ),
         SizedBox(height: kheight(context) * 0.02),
-        Text('Today',
+        Text('Hoje',
             style:
                 kTextStyle.copyWith(fontWeight: FontWeight.w600, fontSize: 22)),
         SizedBox(height: kheight(context) * 0.03),
         SizedBox(
           height: kheight(context) * 0.2,
-          child: ListView.builder(
-            itemCount: todaysForecastList.length,
-            scrollDirection: Axis.horizontal,
-            itemBuilder: (context, index) {
-              return TodayWeatherWidget(forecast: todaysForecastList[index]);
-            },
-          ),
+          child: todaysForecastList.isEmpty
+              ? const Center(
+                  child: Text(
+                    'Não há mais horários para hoje.',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                )
+              : ListView.builder(
+                  itemCount: todaysForecastList.length,
+                  scrollDirection: Axis.horizontal,
+                  itemBuilder: (context, index) {
+                    return TodayWeatherWidget(
+                        forecast: todaysForecastList[index]);
+                  },
+                ),
         ),
         SizedBox(height: kheight(context) * 0.035),
-        Text('Next Few Days',
+        Text('Próximos dias',
             style:
                 kTextStyle.copyWith(fontWeight: FontWeight.w600, fontSize: 22)),
         const SizedBox(height: 6),
@@ -143,6 +151,9 @@ class NextDayWeatherWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tempLabel = forecast.tempMin != null && forecast.tempMax != null
+        ? '${forecast.tempMax!.toStringAsFixed(0)}° / ${forecast.tempMin!.toStringAsFixed(0)}°'
+        : '${forecast.temperature.toStringAsFixed(0)}°';
     return Column(
       children: [
         SizedBox(
@@ -150,33 +161,44 @@ class NextDayWeatherWidget extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              Text(
-                formatDay(forecast.dateTime),
-                style: kTextStyle.copyWith(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
+              SizedBox(
+                width: 52,
+                child: Text(
+                  formatDay(
+                    forecast.dateTime,
+                    utcOffsetSeconds: forecast.utcOffsetSeconds,
+                  ),
+                  style: kTextStyle.copyWith(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              Row(
-                children: [
-                  Image.asset(
-                    'assets/images/weather_icons/${forecast.icon}.png',
-                    height: 36,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    forecast.condition,
-                    style: kTextStyle.copyWith(
-                        color: Colors.white60,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w500),
-                  ),
-                ],
+              Expanded(
+                child: Row(
+                  children: [
+                    Image.asset(
+                      'assets/images/weather_icons/${forecast.icon}.png',
+                      height: 36,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        forecast.condition,
+                        overflow: TextOverflow.ellipsis,
+                        style: kTextStyle.copyWith(
+                            color: Colors.white60,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               Text(
-                '${forecast.temperature}°',
+                tempLabel,
                 style: kTextStyle.copyWith(
-                    fontSize: 20, fontWeight: FontWeight.w700),
+                    fontSize: 18, fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -206,7 +228,6 @@ class TodayWeatherWidget extends StatelessWidget {
           height: kheight(context) * 0.2,
           width: kwidth(context) * 0.23,
           decoration: BoxDecoration(
-              // color: Colors.black.withOpacity(0.1),
               border: Border.all(color: Colors.white.withOpacity(0.2)),
               borderRadius: BorderRadius.circular(45)),
           child: Column(
@@ -214,7 +235,7 @@ class TodayWeatherWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
-                '${forecast.temperature}°',
+                '${forecast.temperature.toStringAsFixed(0)}°',
                 style: kTextStyle.copyWith(
                     fontSize: 20, height: 0.9, fontWeight: FontWeight.bold),
               ),
@@ -225,7 +246,10 @@ class TodayWeatherWidget extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                formatTime(forecast.dateTime),
+                formatTime(
+                  forecast.dateTime,
+                  utcOffsetSeconds: forecast.utcOffsetSeconds,
+                ),
                 textAlign: TextAlign.center,
                 style: kTextStyle.copyWith(
                     height: 1.2, fontSize: 18, color: Colors.white),

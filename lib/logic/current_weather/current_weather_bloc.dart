@@ -1,4 +1,5 @@
 import 'package:bloc/bloc.dart';
+import 'package:easyweather_v2/data/model/place.dart';
 import 'package:easyweather_v2/data/model/weather_model.dart';
 import 'package:easyweather_v2/data/weather_repository.dart';
 import 'package:equatable/equatable.dart';
@@ -9,51 +10,97 @@ part 'current_weather_state.dart';
 
 class CurrentWeatherBloc
     extends Bloc<CurrentWeatherEvent, CurrentWeatherState> {
-  final WeatherRepository weatherRepository = WeatherRepository();
-  CurrentWeatherBloc() : super(CurrentWeatherInitialS()) {
+  CurrentWeatherBloc({WeatherRepository? weatherRepository})
+      : weatherRepository = weatherRepository ?? WeatherRepository(),
+        super(CurrentWeatherInitialS()) {
     on<GetCurrentWeatherE>(_currentWeatherHandler);
     on<GetCurrentWeatherByNameE>(_currentWeatherByNameHandler);
   }
 
-  void _currentWeatherHandler(event, emit) async {
+  final WeatherRepository weatherRepository;
+
+  Future<void> _currentWeatherHandler(
+    GetCurrentWeatherE event,
+    Emitter<CurrentWeatherState> emit,
+  ) async {
     emit(CurrentWeatherLoadingS());
 
     try {
-      bool serviceEnabled;
-      LocationPermission permission;
-
-      serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        permission = await Geolocator.requestPermission();
-        // return Future.error('Location services are disabled.');
+        await _emitFallback(
+          emit,
+          'Ative o serviço de localização para usar o GPS. Mostrando São Paulo.',
+        );
+        return;
       }
 
-      permission = await Geolocator.checkPermission();
+      var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
-
-        if (permission == LocationPermission.denied) {
-          return Future.error('Location permissions are denied');
-        }
       }
-      Position position = await Geolocator.getCurrentPosition();
-      Weather weather = await weatherRepository.getCurrentWeather(
-          position.latitude, position.longitude);
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        await _emitFallback(
+          emit,
+          'Permissão de localização negada. Mostrando São Paulo. Você pode buscar outra cidade.',
+        );
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 12),
+        ),
+      );
+      final weather = await weatherRepository.getCurrentWeather(
+        position.latitude,
+        position.longitude,
+      );
       emit(CurrentWeatherSuccessS(weather: weather));
     } catch (e) {
-      emit(CurrentWeatherErrorS(errorString: e.toString()));
+      try {
+        await _emitFallback(
+          emit,
+          'Não foi possível usar o GPS. Mostrando São Paulo.',
+        );
+      } catch (_) {
+        emit(CurrentWeatherErrorS(errorString: _friendlyError(e)));
+      }
     }
   }
 
-  void _currentWeatherByNameHandler(event, emit) async {
+  Future<void> _currentWeatherByNameHandler(
+    GetCurrentWeatherByNameE event,
+    Emitter<CurrentWeatherState> emit,
+  ) async {
     emit(CurrentWeatherLoadingS());
     try {
-      Weather weather =
+      final weather =
           await weatherRepository.getWeatherByName(cityName: event.cityName);
-
       emit(CurrentWeatherByNameSuccessS(weather: weather));
     } catch (e) {
-      emit(CurrentWeatherErrorS(errorString: e.toString()));
+      emit(CurrentWeatherErrorS(errorString: _friendlyError(e)));
     }
+  }
+
+  Future<void> _emitFallback(
+    Emitter<CurrentWeatherState> emit,
+    String message,
+  ) async {
+    final weather = await weatherRepository.getCurrentWeather(
+      Place.saoPaulo.latitude,
+      Place.saoPaulo.longitude,
+    );
+    emit(CurrentWeatherSuccessS(weather: weather, notice: message));
+  }
+
+  String _friendlyError(Object error) {
+    final text = error.toString();
+    if (text.contains('Não encontramos') || text.contains('Não foi possível')) {
+      return text.replaceFirst('Exception: ', '');
+    }
+    return 'Não foi possível carregar o clima. Verifique a internet e tente de novo.';
   }
 }

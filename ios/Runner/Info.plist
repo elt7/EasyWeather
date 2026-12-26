@@ -45,5 +45,9 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>O EasyWeather usa sua localização para mostrar o clima da sua cidade.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>O EasyWeather usa sua localização para mostrar o clima da sua cidade.</string>
 </dict>
 </plist>

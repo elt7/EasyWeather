@@ -1,76 +1,49 @@
-# EasyWeather: Your Pocket-Sized Weather Expert
+# EasyWeather Brasil
 
 ![EasyWeather](https://res.cloudinary.com/dthljz11q/image/upload/v1702210746/easyweather/kqcnnxrdvtooj2milyi6.png)
 
-EasyWeather is a powerful and intuitive weather app, built with Flutter and OpenWeatherMap, provides real-time updates and forecasts for any location on Earth, right within your pocket. Whether you're planning an outdoor adventure or simply curious about the day's forecast, EasyWeather has you covered.
+EasyWeather é um aplicativo Flutter de clima, originalmente criado por [Tejas Badone](https://github.com/tejasbadone/EasyWeather). Esta adaptação transforma o app em um serviço de previsão para o Brasil, em português (`pt-BR`), que funciona sem chave de API e sem arquivo `.env`.
 
-With its user-friendly design and seamless navigation, EasyWeather makes staying informed about the weather a breeze. Get instant updates for your current location, explore detailed forecasts for any city worldwide, and access a wealth of information, including min/max temperature, humidity, wind speed, sunrise/sunset, and even the "feels-like" temperature.
+O visual e as animações originais foram preservados. A camada de dados agora combina fontes públicas: Open-Meteo, MET Norway, IBGE, Nominatim, CPTEC/INPE e avisos oficiais do INMET.
 
-EasyWeather leverages the power of Bloc for state management and Go Router for navigation, ensuring a smooth and predictable user experience. Plus, it utilizes the trusted OpenWeatherMap API to deliver accurate and reliable weather data.
+## Funcionalidades
 
-## Tech Stack
+- Clima atual por GPS ou busca de município brasileiro, com acentos e UF (`Manaus, AM`, `Belém, PA`).
+- Previsão horária de hoje e próximos dias no fuso da localidade, inclusive UTC-3 e UTC-4.
+- Sensação térmica, umidade, vento, mínima/máxima, nascer e pôr do sol.
+- Avisos meteorológicos ativos do INMET quando existirem para o município.
+- Indicação das fontes usadas em cada consulta.
+- Fallback automático: se o Open-Meteo falhar, o app consulta o MET Norway.
 
-- **Client Side**
+## Fontes
 
-  <img src="https://img.shields.io/badge/Flutter-%2302569B.svg?style=for-the-badge&logo=Flutter&logoColor=white" alt="Flutter Badge"> <a><img alt='Flutter' src='https://img.shields.io/badge/BLOC-100000?style=for-the-badge&logo=Flutter&logoColor=white&labelColor=3448C5&color=3448C5'/></a>
+- [Open-Meteo](https://open-meteo.com/) — previsão principal, sem chave.
+- [MET Norway](https://api.met.no/) — fallback de previsão.
+- [IBGE Localidades](https://servicodados.ibge.gov.br/api/docs/localidades) e [Nominatim](https://nominatim.org/) — municípios e geocodificação reversa.
+- [INMET](https://portal.inmet.gov.br/) — avisos oficiais e enriquecimento da previsão municipal.
+- [CPTEC/INPE](https://servicos.cptec.inpe.br/XML/) — previsão oficial complementar.
 
-- **Server Side**
-  
-  ![OpenWeatherMap](https://img.shields.io/badge/OPENWEATHERMAP-100000?style=for-the-badge&logo=null&logoColor=white&labelColor=EC6E4C&color=EC6E4C)
+Os serviços governamentais usam tempo limite curto. Se estiverem lentos ou fora do ar, o aplicativo continua com a previsão principal.
 
-## Features
+## Como executar
 
-- **Real-time weather data:** Get instant weather updates for your current location or any city worldwide.
+Não é necessário criar `.env` nem informar `API_KEY`.
 
-- **Effortless navigation:** Explore the app with ease thanks to its simple and user-friendly design.
+```bash
+flutter pub get
+flutter run
+```
 
-- **Automatic location detection:** No need to type! EasyWeather automatically finds your location and displays its current weather.
+## Testes e APK
 
-- **Location search:** Search for any city and instantly access its weather forecast.
+```bash
+flutter analyze
+flutter test
+flutter build apk --release
+```
 
-- **Detailed information:** See today's forecast plus the next 5 days, including min/max temp, humidity, wind speed, sunrise/sunset, feels-like temperature, and current weather conditions.
+O workflow `.github/workflows/build-apk.yml` executa análise, testes e gera o APK em pushes, pull requests e disparo manual.
 
-- **Bloc and GoRouter:** Enjoy smooth and predictable state transitionsand seamless navigation across different screens and functionalities.
+## Licença
 
-- **Data acquisition with OpenWeatherMap API:** Access accurate and reliable weather data from a trusted source.
-
-## Screenshots
-
-![Product](https://res.cloudinary.com/dthljz11q/image/upload/v1702213495/easyweather/bcbwanssspw9rexw4orb.png)
-
-## Setup
-
-- Clone this repository
-
-  ```bash
-  https://github.com/tejasbadone/EasyWeather.git
-  ```
-
-- Migrate to root directory and install all the required dependencies by running
-
-  ```bash
-  flutter pub get
-  ```
-
-- Head to `lib/data/weather_api.dart`, update the `apiKey` with your OpenWeatherMap's API key.
-
-- Run project
-  ```bash
-   flutter run
-  ```
-
-## Download
-
-Download apk - https://drive.google.com/file/d/1tHU8V0RqyIG0NqeRSxtDmFp4VJRMX6J-/view?usp=sharing
-
-## Contact
-
-- Tejas Badone <br> <br>
-  <a  href="https://www.linkedin.com/in/tejasbadone/" target="_blank"><img alt="LinkedIn" src="https://img.shields.io/badge/linkedin%20-%230077B5.svg?&style=for-the-badge&logo=linkedin&logoColor=white" /></a>
-  <a href="mailto:tejas.badone25@gmail.com"><img  alt="Gmail" src="https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white" />
-
-  feel free to contact me!
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE.md](https://github.com/tejasbadone/EasyWeather/blob/master/LICENSE) file for details.
+Este projeto permanece sob a licença MIT. Consulte o arquivo [LICENSE](LICENSE). O copyright original de 2023, Tejas Badone, foi mantido.
