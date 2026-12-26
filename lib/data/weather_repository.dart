@@ -152,7 +152,7 @@ class WeatherRepository {
       );
     }
 
-    if (station != null) {
+    if (station != null && station.distanceKm <= 40) {
       weather = weather.copyWith(
         stationLabel: station.label,
         temperature: station.temperature ?? weather.temperature,

@@ -134,6 +134,50 @@ void main() {
     expect(snapshot.hourly, isNotEmpty);
   });
 
+  test('does not replace local weather with a distant INMET station', () async {
+    final client = MockClient((request) async {
+      if (request.url.host.contains('open-meteo.com')) {
+        return http.Response(jsonEncode(_openMeteoBody()), 200);
+      }
+      if (request.url.path.contains('/estacoes/T')) {
+        return http.Response(
+          jsonEncode([
+            {
+              'CD_SITUACAO': 'Operante',
+              'CD_ESTACAO': 'A999',
+              'DC_NOME': 'ESTACAO LONGE',
+              'VL_LATITUDE': '-10.0',
+              'VL_LONGITUDE': '-50.0',
+            }
+          ]),
+          200,
+        );
+      }
+      if (request.url.path.contains('/estacao/')) {
+        return http.Response(
+          jsonEncode([
+            {'TEM_INS': 11.0, 'UMD_INS': 40, 'VEN_VEL': 9.0}
+          ]),
+          200,
+        );
+      }
+      return http.Response('{}', 404);
+    });
+    final httpClient = WeatherHttpClient(client: client);
+    final repo = WeatherRepository(
+      httpClient: httpClient,
+      openMeteo: OpenMeteoSource(httpClient),
+      metNorway: MetNorwaySource(httpClient),
+      inmet: InmetSource(httpClient),
+      cptec: CptecSource(httpClient),
+    );
+
+    final snapshot = await repo.loadPlace(place);
+    expect(snapshot.weather.temperature, 26);
+    expect(snapshot.weather.humidity, 90);
+    expect(snapshot.weather.stationLabel, isNull);
+  });
+
   test('parses CPTEC XML forecast', () {
     final source = CptecSource(
       WeatherHttpClient(client: MockClient((_) async => http.Response('', 500))),

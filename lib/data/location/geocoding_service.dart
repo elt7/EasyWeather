@@ -256,7 +256,7 @@ class GeocodingService {
     for (final place in places) {
       if (normalizeSearchText(place.name) == needle) return place;
     }
-    return sameUf.isNotEmpty ? sameUf.first : null;
+    return null;
   }
 
   Future<List<Place>> _searchNominatim(ParsedCityQuery parsed) async {
